@@ -36,7 +36,7 @@ const Input = ({
 }: InputProps) => {
   return (
     <View className="flex-col gap-1">
-      <Text className="text-gray-700 font-main dark:text-white text-lg">
+      <Text className="text-gray-700  font-main dark:text-[#E5E5E5] text-lg">
         {label} {important && <Text className="text-red-500">*</Text>}
       </Text>
 
@@ -47,7 +47,7 @@ const Input = ({
       */}
       <View
         className={`flex-row bg-transparent border ${
-          error ? "border-red-500" : "border-gray-200"
+          error ? "border-red-500" : "border-gray-200 dark:border-[#262626]"
         } rounded-md px-4 ${
           multiline
             ? "min-h-[100px] max-h-[140px] py-3 items-start"
@@ -63,7 +63,7 @@ const Input = ({
           keyboardType={keyboardType || "default"}
           secureTextEntry={isPassword && !showPassword}
           autoCapitalize="none"
-          
+
           autoCorrect={false}
           value={value}
           onChangeText={setValue}

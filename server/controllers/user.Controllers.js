@@ -59,7 +59,7 @@ export const SignUp = async (req, res) => {
     if (!info.accepted || info.accepted.length === 0) {
       return res.status(400).json({
         success: false,
-        type: "email",
+        type: "smtp",
         message: "Could not deliver to this email address.",
       });
     }

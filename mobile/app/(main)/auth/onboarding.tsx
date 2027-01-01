@@ -7,11 +7,11 @@ import {
   Platform,
   StyleSheet,
   TouchableOpacity,
- 
   Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { useColorScheme } from "nativewind";
 import Input from "@/components/auth/Input";
 import GlobalButton from "@/components/global/GlobalButton";
 import { useAppContext } from "@/context/AppContext";
@@ -19,39 +19,38 @@ import RNPickerSelect from "react-native-picker-select";
 import { router } from "expo-router";
 import { User } from "@/types/user";
 
-// Custom Mock Components to simulate the graphic items in the image layout
-const DesignIcon = () => <Ionicons name="brush" size={32} color="#100a30" />;
-const MusicIcon = () => (
-  <Ionicons name="musical-notes" size={32} color="#100a30" />
-);
-const ArtIcon = () => (
-  <Ionicons name="color-palette" size={32} color="#100a30" />
-);
-const SportsIcon = () => (
-  <Ionicons name="basketball" size={32} color="#100a30" />
-);
-const FoodIcon = () => <Ionicons name="fast-food" size={32} color="#100a30" />;
-const TechIcon = () => (
-  <Ionicons name="hardware-chip" size={32} color="#100a30" />
-);
-const OthersIcon = () => (
-  <Ionicons name="ellipsis-horizontal" size={32} color="#100a30" />
-);
-
 interface InterestItem {
   id: string;
   label: string;
-  renderIcon: () => React.JSX.Element;
+  icon: React.ComponentProps<typeof Ionicons>["name"];
 }
+
+const genderOptions = [
+  { label: "Male", value: "male" },
+  { label: "Female", value: "female" },
+  { label: "Others", value: "other" },
+];
+
+const interestOptions: InterestItem[] = [
+  { id: "tech", label: "Tech", icon: "hardware-chip" },
+  { id: "design", label: "Design", icon: "brush" },
+  { id: "music", label: "Music", icon: "musical-notes" },
+  { id: "art", label: "Art", icon: "color-palette" },
+  { id: "sports", label: "Sports", icon: "basketball" },
+  { id: "food", label: "Food", icon: "fast-food" },
+  { id: "others", label: "Others", icon: "ellipsis-horizontal" },
+];
 
 // Animateable Individual Interest Card
 const AnimatedInterestCard = ({
   item,
   isSelected,
+  isDark,
   onPress,
 }: {
   item: InterestItem;
   isSelected: boolean;
+  isDark: boolean;
   onPress: () => void;
 }) => {
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -65,15 +64,20 @@ const AnimatedInterestCard = ({
     }).start();
   }, [isSelected, scaleAnim]);
 
+  const activeColor = isDark ? "#FFFFFF" : "#100a30";
+  const inactiveColor = isDark ? "#262626" : "#f3f4f6";
+
   return (
     <View className="w-[30%] mb-6 items-center">
       <Animated.View
         style={[
           interestStyles.cardContainer,
-          isSelected
-            ? interestStyles.activeBorder
-            : interestStyles.inactiveBorder,
-          { transform: [{ scale: scaleAnim }] },
+          {
+            backgroundColor: isDark ? "#121212" : "#ffffff",
+            borderWidth: isSelected ? 2 : 1,
+            borderColor: isSelected ? activeColor : inactiveColor,
+            transform: [{ scale: scaleAnim }],
+          },
         ]}
       >
         <TouchableOpacity
@@ -81,10 +85,10 @@ const AnimatedInterestCard = ({
           onPress={onPress}
           style={interestStyles.touchableArea}
         >
-          {item.renderIcon()}
+          <Ionicons name={item.icon} size={32} color={activeColor} />
         </TouchableOpacity>
       </Animated.View>
-      <Text className="text-sm font-primary text-gray-800 font-medium text-center mt-2">
+      <Text className="text-sm font-primary text-gray-800 dark:text-[#E5E5E5] font-medium text-center mt-2">
         {item.label}
       </Text>
     </View>
@@ -95,32 +99,17 @@ const Onboarding = () => {
   const [step, setStep] = useState(1);
   const totalSteps = 4;
   const [slugError, setSlugError] = useState<boolean>(false);
-
-  const genderOptions = [
-    { label: "Male", value: "male" },
-    { label: "Female", value: "female" },
-    { label: "Others", value: "other" },
-  ];
-
-  // Added Tech and configured array options list
-  const interestOptions: InterestItem[] = [
-    { id: "tech", label: "Tech", renderIcon: () => <TechIcon /> },
-    { id: "design", label: "Design", renderIcon: () => <DesignIcon /> },
-    { id: "music", label: "Music", renderIcon: () => <MusicIcon /> },
-    { id: "art", label: "Art", renderIcon: () => <ArtIcon /> },
-    { id: "sports", label: "Sports", renderIcon: () => <SportsIcon /> },
-    { id: "food", label: "Food", renderIcon: () => <FoodIcon /> },
-    { id: "others", label: "Others", renderIcon: () => <OthersIcon /> },
-  ];
-
   const [onboardingLoading, setOnboardingLoading] = useState(false);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const { user, slugExist, setUser, api } = useAppContext();
   const [data, setData] = useState<User | null>(null);
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === "dark";
 
   useEffect(() => {
     if (user) setData(user);
   }, [user]);
+
   useEffect(() => {
     if (!data?.slug) return;
 
@@ -131,12 +120,9 @@ const Onboarding = () => {
 
     checkSlug();
   }, [data?.slug, slugExist]);
-  const checkBio = useMemo(() => {
-    if (data?.bio.length > 150) {
-      return true;
-    }
-    return false;
-  }, [data?.bio]);
+
+  const checkBio = useMemo(() => (data?.bio?.length ?? 0) > 150, [data?.bio]);
+
   const handleNext = async () => {
     if (step < totalSteps) {
       setStep((prev) => prev + 1);
@@ -154,7 +140,6 @@ const Onboarding = () => {
       if (prev.includes(id)) {
         return prev.filter((item) => item !== id);
       }
-      if (prev.length >= 3) return prev;
       return [...prev, id];
     });
   };
@@ -186,10 +171,12 @@ const Onboarding = () => {
       return { ...prev, [parentField]: updatedParent };
     });
   };
+
   const sanitizeSlug = (text: string) =>
     text
       .replace(/^@+/, "") // strip any leading @
-      .replace(/\s/g, ""); // strip all whitespace // only letters, numbers, dots, underscores
+      .replace(/\s/g, ""); // strip all whitespace
+
   const handleSubmit = async () => {
     try {
       setOnboardingLoading(true);
@@ -224,12 +211,12 @@ const Onboarding = () => {
     if (step === 2) return !data?.phone?.trim();
     if (step === 3)
       return !data?.location?.city?.trim() || !data?.location?.country?.trim();
-    if (step === 4) return selectedInterests.length !== 3;
+    if (step === 4) return selectedInterests.length < 3;
     return false;
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#f4f7fd] p-5">
+    <SafeAreaView className="flex-1 bg-[#f4f7fd] dark:bg-black p-5">
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
@@ -238,7 +225,11 @@ const Onboarding = () => {
         <View className="flex-row items-center justify-between mb-6">
           {step > 1 ? (
             <TouchableOpacity onPress={handleBack} className="p-2 -ml-2">
-              <Ionicons name="arrow-back" size={24} color="#100a30" />
+              <Ionicons
+                name="arrow-back"
+                size={24}
+                color={isDark ? "#FFFFFF" : "#100a30"}
+              />
             </TouchableOpacity>
           ) : (
             <View className="w-10" />
@@ -251,9 +242,9 @@ const Onboarding = () => {
 
         {/* Progress Bar */}
         {step !== 4 && (
-          <View className="h-1.5 w-full bg-gray-200 rounded-full mb-7 overflow-hidden">
+          <View className="h-1.5 w-full bg-gray-200 dark:bg-[#262626] rounded-full mb-7 overflow-hidden">
             <View
-              className="h-full bg-[#100a30]"
+              className="h-full bg-[#100a30] dark:bg-white"
               style={{ width: `${(step / totalSteps) * 100}%` }}
             />
           </View>
@@ -268,7 +259,7 @@ const Onboarding = () => {
           {step === 1 && (
             <View className="gap-y-4">
               <View className="mb-1">
-                <Text className="text-2xl font-primary-bold text-gray-900">
+                <Text className="text-2xl font-primary-bold text-gray-900 dark:text-white">
                   Tell us about yourself
                 </Text>
               </View>
@@ -289,7 +280,7 @@ const Onboarding = () => {
               <Input
                 label="Slug"
                 error={slugError}
-                errorMessage="A user with this slug already exist"
+                errorMessage="A user with this slug already exists"
                 placeholder="user10002"
                 value={data?.slug || ""}
                 setValue={(text: string) =>
@@ -303,25 +294,22 @@ const Onboarding = () => {
                 error={checkBio}
                 multiline={true}
                 setValue={(text: string) => handleUpdateField("bio", text)}
-                downText={`${data?.bio.length}/150`}
+                downText={`${data?.bio?.length ?? 0}/150`}
               />
               <View className="flex-col gap-1">
-                <Text className="text-gray-700 font-main text-lg">
+                <Text className="text-gray-700 dark:text-[#E5E5E5] font-main text-lg">
                   Gender <Text className="text-red-500">*</Text>
                 </Text>
-                <View className="relative w-full bg-transparent border border-gray-200 rounded-md h-[50px] justify-center">
+                <View className="relative w-full bg-transparent border border-gray-200 dark:border-[#262626] rounded-md h-[50px] justify-center">
                   <RNPickerSelect
-                    placeholder={{
-                      label: "Select your gender",
-                      value: null,
-                      color: "#9ca3af",
-                    }}
+                    placeholder={{ label: "Select your gender", value: null }}
                     items={genderOptions}
                     value={data?.gender || null}
                     onValueChange={(value) =>
                       handleUpdateField("gender", value)
                     }
-                    style={pickerStyles}
+                    style={getPickerStyles(isDark)}
+                    darkTheme={isDark}
                     useNativeAndroidPickerStyle={false}
                     Icon={() => (
                       <View style={styles.iconContainer}>
@@ -341,7 +329,7 @@ const Onboarding = () => {
           {/* STEP 2: COMMUNICATIONS */}
           {step === 2 && (
             <View className="gap-y-4">
-              <Text className="text-2xl mb-1 font-primary-bold text-gray-900">
+              <Text className="text-2xl mb-1 font-primary-bold text-gray-900 dark:text-white">
                 Account Communications
               </Text>
               <Input
@@ -357,7 +345,7 @@ const Onboarding = () => {
           {/* STEP 3: REGIONAL LOCATION */}
           {step === 3 && (
             <View className="gap-y-4">
-              <Text className="text-2xl font-primary-bold mb-1 text-gray-900">
+              <Text className="text-2xl font-primary-bold mb-1 text-gray-900 dark:text-white">
                 Where are you located?
               </Text>
               <Input
@@ -415,8 +403,8 @@ const Onboarding = () => {
           {/* STEP 4: INTERESTS WITH TECH & SPRINGS */}
           {step === 4 && (
             <View className="items-center flex-1">
-              <Text className="text-2xl  mt-4 mb-8 text-center  font-primary-bold text-gray-900">
-                Select At least 3 Interests
+              <Text className="text-2xl mt-4 mb-8 text-center font-primary-bold text-gray-900 dark:text-white">
+                Select At Least 3 Interests
               </Text>
 
               <View className="flex-row flex-wrap justify-between w-full px-1">
@@ -424,6 +412,7 @@ const Onboarding = () => {
                   <AnimatedInterestCard
                     key={item.id}
                     item={item}
+                    isDark={isDark}
                     isSelected={selectedInterests.includes(item.id)}
                     onPress={() => handleToggleInterest(item.id)}
                   />
@@ -455,7 +444,6 @@ const interestStyles = StyleSheet.create({
     width: "100%",
     aspectRatio: 1,
     borderRadius: 10,
-    backgroundColor: "#ffffff",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -468,40 +456,29 @@ const interestStyles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  activeBorder: {
-    borderWidth: 2,
-    borderColor: "#100a30",
-  },
-  inactiveBorder: {
-    borderWidth: 1,
-    borderColor: "#f3f4f6",
-  },
 });
 
-const pickerStyles = StyleSheet.create({
-  inputIOS: {
+const getPickerStyles = (isDark: boolean) => {
+  const input = {
     fontSize: 14,
-    fontWeight: "200",
-    paddingVertical: 12,
     paddingHorizontal: 16,
-    color: "#111827",
     paddingRight: 40,
-  },
-  inputAndroid: {
-    fontSize: 14,
-    fontWeight: "200",
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    color: "#111827",
-    paddingRight: 40,
-  },
-});
+    height: 48, // 50px container minus the border
+    color: isDark ? "#FFFFFF" : "#111827",
+  };
+
+  return StyleSheet.create({
+    inputIOS: input,
+    inputAndroid: input,
+    placeholder: { color: "#9CA3AF" },
+  });
+};
 
 const styles = StyleSheet.create({
   iconContainer: {
     position: "absolute",
     right: 16,
-    top: Platform.OS === "ios" ? 14 : 12,
+    top: 16,
   },
 });
 

@@ -92,7 +92,7 @@ const PasswordResetSuccess = ({
         <Text className="mb-2 text-center text-3xl font-primary-bold text-black dark:text-white">
           {title}
         </Text>
-        <Text className="mb-8 text-center max-w-2 mx-auto font-primary leading-6 text-gray-500 dark:text-gray-400">
+        <Text className="mb-8 text-center max-w-2xl mx-auto font-primary leading-6 text-gray-500 dark:text-gray-400">
           {message}
         </Text>
         <View className="w-full">

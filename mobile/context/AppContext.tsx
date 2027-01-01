@@ -57,7 +57,7 @@ export interface ApiErrorResponse {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-const api: AxiosInstance = create({ baseURL: "http://192.168.18.12:5000/api" });
+const api: AxiosInstance = create({ baseURL: "http://192.168.18.9:5000/api" });
 
 // Constant storage key to prevent mismatches
 const TOKEN_KEY = "@token";
@@ -192,7 +192,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       setLoginLoading(false);
     }
   };
-  
 
   // Resend email verification Otp
   const resendEmailVerificationOtp = async () => {

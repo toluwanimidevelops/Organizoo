@@ -9,7 +9,7 @@ import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Input from "@/components/auth/Input";
 import GlobalButton from "@/components/global/GlobalButton";
-import { FontAwesome,  } from "@expo/vector-icons";
+import { FontAwesome } from "@expo/vector-icons";
 import { useAppContext } from "@/context/AppContext";
 import { router } from "expo-router";
 const Signup = () => {
@@ -56,16 +56,15 @@ const Signup = () => {
   };
   return (
     <SafeAreaView className="flex-1 dark:bg-black bg-[#f4f7fd] p-5">
-      <KeyboardAvoidingView
-        behavior="padding"
-        style={{ flex: 1,}}
-      >
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1 }}
         >
-          <Text className="text-3xl dark:text-white font-main-bold ">Create your account</Text>
+          <Text className="text-3xl dark:text-[#E5E5E5] font-main-bold ">
+            Create your account
+          </Text>
           <Text className="text-[#a8a8a8] dark:text-[#a8a8a8] font-primary leading-6 mt-1 font-light">
             Fill in your details to get started.
           </Text>
@@ -115,7 +114,7 @@ const Signup = () => {
                 setShowPassword={setShowPassword}
                 setValue={handlePasswordChange}
               />
-              
+
               <View className="mt-3">
                 <GlobalButton
                   text="Sign up"
@@ -134,10 +133,7 @@ const Signup = () => {
               {/* Divider */}
               <View className="flex-row items-center mb-3">
                 <View className="flex-1 h-px bg-gray-200" />
-                <Text
-                  
-                  className="mx-4  text-[#a8a8a8]  font-primary"
-                >
+                <Text className="mx-4  text-[#a8a8a8]  font-primary">
                   Or continue with
                 </Text>
                 <View className="flex-1 h-px bg-gray-200" />
@@ -176,7 +172,9 @@ const Signup = () => {
                 Already have an account?{" "}
               </Text>
               <TouchableOpacity onPress={() => router.push("/auth/login")}>
-                <Text className="font-secondary dark:text-white text-[#100a30]">Login</Text>
+                <Text className="font-secondary dark:text-white text-[#100a30]">
+                  Login
+                </Text>
               </TouchableOpacity>
             </View>
           </View>

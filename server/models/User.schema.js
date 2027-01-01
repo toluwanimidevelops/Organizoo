@@ -20,7 +20,7 @@ let userSchema = new mongoose.Schema(
     googleId: { type: String, unique: true, sparse: true },
     facebookId: { type: String, unique: true, sparse: true },
     appleId: { type: String, unique: true, sparse: true },
-    slug: { type: String, unique: true },
+    slug: { type: String, unique: true, sparse: true },
     phone: { type: String },
     emailVerified: { type: Boolean, default: false },
     phoneVerified: { type: Boolean, default: false },

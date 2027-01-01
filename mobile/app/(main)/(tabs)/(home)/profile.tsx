@@ -169,7 +169,7 @@ const Profile = () => {
                 </Text>
               </TouchableOpacity>
             </View>
-            {/* <GlobalButton text="Logout" lessBorder onPress={logout} /> */}
+             <GlobalButton text="Logout"  onPress={logout} /> 
           </View>
           <AppSheet snapPoints={["25%"]} ref={sheetRef}>
             <View className="min-h-20 mb-16 gap-3">
